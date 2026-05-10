@@ -1,0 +1,187 @@
+:root {
+    --bg-color: #fdfaf5;
+    --folder-pink: #f9d5e5;
+    --accent-pink: #ee9ca7;
+    --text-brown: #5d4a44;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background-color: var(--bg-color);
+    font-family: 'Quicksand', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Layering */
+.interaction-layer {
+    position: absolute;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.main-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 5rem;
+    color: var(--text-brown);
+}
+
+.pulse-wrapper {
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 20px;
+}
+
+.pulse-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 3.5rem;
+    color: var(--accent-pink);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); text-shadow: 0 0 15px var(--accent-pink); }
+}
+
+/* Polaroids */
+.scrapbook-area { position: absolute; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
+.polaroid {
+    position: absolute;
+    background: white;
+    padding: 15px 15px 50px 15px;
+    box-shadow: 8px 12px 30px rgba(0,0,0,0.1);
+    width: 280px;
+    animation: float 6s ease-in-out infinite;
+}
+.polaroid img { width: 100%; height: 240px; object-fit: cover; }
+.p1 { top: 5%; left: 5%; transform: rotate(-10deg); }
+.p2 { top: 10%; right: 5%; transform: rotate(8deg); animation-delay: 1s; }
+.p3 { bottom: 5%; left: 8%; transform: rotate(-5deg); animation-delay: 2s; }
+.p4 { bottom: 10%; right: 8%; transform: rotate(12deg); animation-delay: 3s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-20px) rotate(3deg); }
+}
+
+/* Overlay & 3D Folder */
+#overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(253, 250, 245, 0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    backdrop-filter: blur(10px);
+    transition: opacity 0.6s ease;
+}
+
+.folder-wrapper {
+    perspective: 2000px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.6s ease, opacity 0.5s ease;
+}
+
+.folder {
+    width: 500px;
+    height: 350px;
+    position: relative;
+    transform-style: preserve-3d;
+}
+
+.folder-back {
+    position: absolute;
+    width: 100%; height: 100%;
+    background: var(--folder-pink);
+    border-radius: 0 15px 15px 15px;
+    z-index: 1;
+}
+
+.folder-back::before {
+    content: ''; position: absolute; top: -25px; left: 0;
+    width: 160px; height: 25px; background: var(--folder-pink);
+    border-radius: 15px 15px 0 0;
+}
+
+.folder-front {
+    position: absolute;
+    width: 100%; height: 100%;
+    background: #fbcce0;
+    border-radius: 0 15px 15px 15px;
+    z-index: 3;
+    transform-origin: left;
+    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+}
+
+.letter {
+    position: absolute;
+    top: 10%; left: 10%;
+    width: 80%; height: 80%;
+    background: #fff;
+    padding: 30px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    z-index: 2;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: transform 0.8s ease 0s, opacity 0.8s ease 0s; 
+}
+
+.letter-inner { height: 100%; overflow-y: auto; text-align: left; color: #444; line-height: 1.6; }
+.signature { margin-top: 20px; font-weight: bold; color: var(--text-brown); }
+
+/* OPEN ANIMATION */
+.open-card .folder-front {
+    transform: rotateY(-150deg);
+}
+
+.open-card .letter {
+    opacity: 1;
+    transform: scale(1.15);
+    transition: transform 0.8s ease 0.6s, opacity 0.8s ease 0.6s;
+}
+
+/* CLOSE ANIMATION */
+.closing-card { transform: scale(0.5); opacity: 0; }
+
+#close-btn {
+    margin-top: 40px;
+    padding: 12px 30px;
+    border-radius: 25px;
+    background: var(--text-brown);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    z-index: 10;
+}
+
+.paper-texture { position: fixed; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.08; pointer-events: none; z-index: 50; background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png'); }
+
+/* --- MOBILE COMPATIBILITY (Added at end) --- */
+@media (max-width: 600px) {
+    .main-title { font-size: 2.8rem; text-align: center; padding: 0 15px; }
+    .pulse-text { font-size: 2.2rem; }
+    .polaroid { width: 140px; padding: 8px 8px 35px 8px; }
+    .polaroid img { height: 110px; }
+    .p1 { top: 2%; left: 2%; } .p2 { top: 5%; right: 2%; } 
+    .p3 { bottom: 5%; left: 2%; } .p4 { bottom: 2%; right: 2%; }
+    .folder { width: 90vw; height: 280px; }
+    .folder-back::before { width: 100px; }
+    .letter { padding: 15px; font-size: 0.85rem; }
+    .open-card .letter { transform: scale(1.05); }
+}
